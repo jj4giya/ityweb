@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITY lite - Followers Checker</title>
+    <style>
+      :root {
+        --bg-color: #f8fafc;
+        --text-color: #1f2933;
+        --header-color: #0f172a;
+        --border-color: #cbd5e1;
+        --card-bg: #ffffff;
+        --summary-bg: #f1f5f9;
+        --muted: #64748b;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --dropzone-bg: rgba(37, 99, 235, 0.08);
+      }
+
+      [data-theme="dark"] {
+        --bg-color: #0f172a;
+        --text-color: #e2e8f0;
+        --header-color: #f8fafc;
+        --border-color: #1e293b;
+        --card-bg: #16213a;
+        --summary-bg: #1b253d;
+        --muted: #94a3b8;
+        --accent: #60a5fa;
+        --accent-hover: #3b82f6;
+        --dropzone-bg: rgba(96, 165, 250, 0.12);
+      }
+
+      #dropzone.drag-over {
+        background-color: rgba(59, 130, 246, 0.1) !important;
+        border-color: #3b82f6 !important;
+        border-style: solid !important;
+        border-width: 2px !important;
+        transform: scale(1.02);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+      }
+
+      /* For dark theme */
+      [data-theme="dark"] #dropzone.drag-over {
+        background-color: rgba(59, 130, 246, 0.15) !important;
+        border-color: #60a5fa !important;
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.25);
+      }
+
+      /* For light theme */
+      [data-theme="light"] #dropzone.drag-over {
+        background-color: rgba(59, 130, 246, 0.08) !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.12);
+      }
+
+      /* Smooth transition for drag effects */
+      #dropzone {
+        transition: all 0.2s ease-in-out;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        color: var(--text-color);
+        background-color: var(--bg-color);
+        max-width: 900px;
+        margin: 32px auto 64px;
+        padding: 0 24px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+
+      h1, h2 {
+        margin: 0 0 18px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--header-color);
+      }
+
+      .summary {
+        margin-bottom: 24px;
+        padding: 18px 20px;
+        background-color: var(--summary-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+      }
+
+      .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+
+      .controls-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      label { font-weight: 600; }
+
+      select {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 2px solid var(--border-color);
+        background: var(--card-bg);
+        color: var(--text-color);
+        min-width: 160px;
+      }
+
+      .theme-toggle {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 2px solid var(--border-color);
+        background: var(--card-bg);
+        color: var(--text-color);
+        font-size: 18px;
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .theme-toggle:hover { transform: translateY(-1px); border-color: var(--accent); }
+
+      #dropzone {
+        border: 2px dashed var(--border-color);
+        border-radius: 14px;
+        padding: 36px 26px;
+        background: var(--dropzone-bg);
+        text-align: center;
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+        margin-bottom: 24px;
+      }
+
+      #dropzone.dragover { border-color: var(--accent); transform: translateY(-2px); }
+      #dropzone strong { display: block; margin-bottom: 6px; font-size: 18px; color: var(--header-color); }
+      #dropzone span { display: block; color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 2px solid var(--border-color);
+        background: var(--card-bg);
+        color: var(--text-color);
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+      .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+      .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+
+      ul { list-style: none; padding: 0; margin: 0; }
+
+      li {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .account-info { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+      .order-number { color: var(--muted); font-weight: 600; }
+      .date { color: var(--muted); font-size: 14px; }
+
+      a { color: var(--accent); text-decoration: none; font-weight: 600; }
+      a:hover { text-decoration: underline; }
+
+      @media (max-width: 720px) {
+        body { padding: 0 16px 48px; }
+        li { flex-direction: column; align-items: flex-start; }
+        .account-info { width: 100%; }
+        .date { text-align: left; }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ITY lite - Followers Checker</h1>
+
+    <div class="summary">
+      <p>
+        Everything runs in your browser. Load the ZIP you downloaded from Instagram (HTML or JSON
+        follower/following files) to find accounts you follow who do not follow you back.
+      </p>
+    </div>
+
+    <div class="header-section">
+      <h2>Upload</h2>
+      <div class="controls-group">
+        <div class="sort-controls">
+          <label for="sort-dropdown">Sort by</label>
+          <select id="sort-dropdown" class="sort-dropdown">
+            <option value="default">Default</option>
+            <option value="alphabet">A-Z</option>
+            <option value="date">Date Followed</option>
+          </select>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">☀️</button>
+      </div>
+    </div>
+
+    <div id="dropzone">
+      <strong>Instagram export ZIP</strong>
+      <span id="zip-name">Drag & drop ZIP here or click the button below</span>
+      <div>
+        <input id="zip-input" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+        <label id="zip-choose" class="btn" for="zip-input" role="button" tabindex="0">Choose ZIP...</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="process-btn" class="btn">Process</button>
+      <button id="download-csv" class="btn" disabled>Download CSV</button>
+    </div>
+
+    <div id="results-summary" class="summary" style="display:none;"></div>
+
+    <ul id="account-list"></ul>
+
+    <script src="jszip.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>
+
